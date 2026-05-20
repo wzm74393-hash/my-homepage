@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e14;
+    --card: #131a24;
+    --border: #1e2d3d;
+    --accent: #00d4aa;
+    --accent-dim: #00d4aa22;
+    --text: #c8d6e5;
+    --text-dim: #6b7d8e;
+    --text-bright: #e8f0f8;
+    --tag-bg: #162030;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    line-height: 1.6;
+  }
+
+  /* ---- grid background ---- */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 36px;
+    backdrop-filter: blur(6px);
+    animation: fadeUp .6s ease both;
+  }
+  .card:nth-child(2) { animation-delay: .12s; }
+  .card:nth-child(3) { animation-delay: .24s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Hero / Intro ===== */
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00d4aa, #0ea5c0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px var(--accent-dim);
+  }
+
+  .hero-body { flex: 1; min-width: 240px; }
+
+  .hero-body h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: .02em;
+  }
+
+  .hero-body .role {
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 4px 0 12px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .hero-body .bio {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 480px;
+  }
+
+  /* ===== Tags ===== */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .tag {
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tag.highlight {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== Section title ===== */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== Experience Timeline ===== */
+  .timeline-item {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 22px;
+    border-left: 2px solid var(--border);
+  }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .timeline-item .time {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-item .title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+  .timeline-item .subtitle {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* ===== Stats row ===== */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .stat {
+    text-align: center;
+    padding: 18px 12px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .stat .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ===== Contact + QR ===== */
+  .contact-grid {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .contact-info {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .contact-item .icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .contact-item .label-text {
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .contact-item .value {
+    color: var(--text-bright);
+    font-weight: 500;
+  }
+
+  .qr-box {
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .qr-box img {
+    display: block;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 10px;
+  }
+  .qr-box .qr-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 10px;
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    padding-top: 4px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 560px) {
+    .card { padding: 28px 22px; }
+    .hero { flex-direction: column; align-items: center; text-align: center; }
+    .hero-body .bio { margin-inline: auto; }
+    .tags { justify-content: center; }
+    .contact-grid { flex-direction: column; align-items: center; }
+    .contact-info { width: 100%; }
+    .avatar { width: 72px; height: 72px; font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ========== Hero Card ========== -->
+  <section class="card">
+    <div class="hero">
+      <div class="avatar">👨‍💻</div>
+      <div class="hero-body">
+        <h1>你好，我是王子鸣</h1>
+        <p class="role">Frontend Developer</p>
+        <p class="bio">
+          前端开发工程师，广东科技学院在读。具备 ICT 与数通领域多项认证，
+          擅长将通信技术背景与前端工程化思维结合。学习能力强，对新技术保持持续热情，致力于打造用户友好的 Web 产品。
+        </p>
+        <div class="tags">
+          <span class="tag highlight">React</span>
+          <span class="tag highlight">TypeScript</span>
+          <span class="tag">Vue.js</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">路由交换</span>
+          <span class="tag">云计算</span>
+          <span class="tag">HTML & CSS</span>
+          <span class="tag">PS / PR</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">HCIP</div><div class="label">数通高级认证</div></div>
+      <div class="stat"><div class="num">HCIA</div><div class="label">Datacom 认证</div></div>
+      <div class="stat"><div class="num">CET-4</div><div class="label">英语四级</div></div>
+      <div class="stat"><div class="num">2026</div><div class="label">应届毕业</div></div>
+    </div>
+  </section>
+
+  <!-- ========== Experience Card ========== -->
+  <section class="card">
+    <h2 class="section-title">校园经历</h2>
+    <div class="timeline-item">
+      <div class="time">2024.09 — 2025.09</div>
+      <div class="title">校团委行政干事</div>
+      <div class="subtitle">组织校内大型活动，协助毕业生完成就业资料交接，具备优秀的组织协调能力</div>
+    </div>
+    <div class="timeline-item">
+      <div class="time">2023.09 — 2026.06</div>
+      <div class="title">班级组织委员</div>
+      <div class="subtitle">组织班级参与各类项目活动，协助班长团支书完成校团委下发任务</div>
+    </div>
+    <div class="timeline-item">
+      <div class="time">2023.09 — 2026.06</div>
+      <div class="title">校团委青志总队 · 工作人员</div>
+      <div class="subtitle">参与广州塔、"阳台山"等志愿活动，协助招聘会、开学迎新等活动开展</div>
+    </div>
+  </section>
+
+  <!-- ========== Contact + QR Card ========== -->
+  <section class="card">
+    <h2 class="section-title">联系方式</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="icon">📧</div>
+          <div>
+            <div class="label-text">邮箱</div>
+            <div class="value">1500226981@qq.com</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="icon">💬</div>
+          <div>
+            <div class="label-text">微信</div>
+            <div class="value">lmtiaoxi</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="icon">🎓</div>
+          <div>
+            <div class="label-text">学校</div>
+            <div class="value">广东科技学院</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="icon">📱</div>
+          <div>
+            <div class="label-text">手机</div>
+            <div class="value">15207607282</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-box">
+        <img id="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://u.wechat.com/lmtiaoxi" width="140" height="140" alt="微信二维码">
+        <div class="qr-label">微信扫一扫 添加好友</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">© 2026 王子鸣 · 保持好奇，持续精进</div>
+
+</div>
+
+
+</body>
+</html>
